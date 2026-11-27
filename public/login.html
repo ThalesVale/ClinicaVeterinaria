@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <h1>Login</h1>
+    <form id="form">
+        <input type="email" name="email" placeholder="Email" required><br>
+        <input type="password" name="senha" placeholder="Senha" required><br>
+        <button type="submit">Entrar</button>
+    </form>
+    <p class="erro" id="erro"></p>
+    <a href="/cadastro.html">Criar conta</a>
+
+    <script src="/script.js"></script>
+    <script>
+        const form = document.getElementById('form');
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const r = await api('/login', 'POST', Object.fromEntries(new FormData(form)));
+            if (r.erro) document.getElementById('erro').textContent = r.erro;
+            else location.href = '/';
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+body {
+    font-family: Arial;
+    margin: 30px;
+    text-align: center;
+    background: #f2f2f2;
+    color: #333;
+}
+
+h1 {
+    color: #2a6f97;
+}
+
+a {
+    color: #2a6f97;
+}
+
+nav a {
+    display: inline-block;
+    margin: 5px;
+    padding: 10px 20px;
+    background: #2a6f97;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+}
+
+table {
+    border-collapse: collapse;
+    margin: 15px auto;
+    background: white;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+}
+
+th {
+    background: #2a6f97;
+    color: white;
+}
+
+input, select {
+    padding: 7px;
+    margin: 4px 0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+button {
+    padding: 7px 14px;
+    margin: 4px 0;
+    background: #2a6f97;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button:hover, nav a:hover {
+    background: #1d4f6d;
+}
+
+.voltar {
+    display: block;
+    text-align: left;
+}
+
+.erro {
+    color: red;
+}

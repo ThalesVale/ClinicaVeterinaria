@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Pets</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <a class="voltar" href="/">Voltar</a>
+    <h1>Pets</h1>
+    <p class="erro" id="erro"></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Especie</th>
+                <th>Raca</th>
+                <th>Tutor</th>
+                <th></th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="lista"></tbody>
+    </table>
+
+    <h2 id="titulo">Novo pet</h2>
+    <form id="form">
+        <input type="text" name="nome" placeholder="Nome" required><br>
+        <input type="text" name="especie" placeholder="Especie"><br>
+        <input type="text" name="raca" placeholder="Raca"><br>
+        <select name="tutor_id" id="tutores" required>
+            <option value="">Selecione o tutor</option>
+        </select><br>
+        <button type="submit">Salvar</button>
+    </form>
+
+    <script src="/script.js"></script>
+    <script>
+        const lista = document.getElementById('lista');
+        const form = document.getElementById('form');
+        const erro = document.getElementById('erro');
+        const titulo = document.getElementById('titulo');
+        let idEditar = null;
+
+        async function listar() {
+            const pets = await api('/api/pets');
+            lista.innerHTML = '';
+            pets.forEach(p => {
+                const tr = lista.insertRow();
+                celulas(tr, [p.nome, p.especie, p.raca, p.tutor]);
+                botao(tr, 'Editar', () => editar(p));
+                botao(tr, 'Excluir', () => excluir(p.id));
+            });
+        }
+
+        function editar(p) {
+            idEditar = p.id;
+            titulo.textContent = 'Editar pet';
+            form.nome.value = p.nome;
+            form.especie.value = p.especie;
+            form.raca.value = p.raca;
+            form.tutor_id.value = p.tutor_id;
+        }
+
+        async function excluir(id) {
+            const r = await api('/api/pets/' + id, 'DELETE');
+            erro.textContent = r.erro || '';
+            listar();
+        }
+
+        async function carregarTutores() {
+            const tutores = await api('/api/tutores');
+            tutores.forEach(t => document.getElementById('tutores').add(new Option(t.nome, t.id)));
+        }
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const dados = Object.fromEntries(new FormData(form));
+            if (idEditar) await api('/api/pets/' + idEditar, 'PUT', dados);
+            else await api('/api/pets', 'POST', dados);
+            idEditar = null;
+            titulo.textContent = 'Novo pet';
+            form.reset();
+            listar();
+        };
+
+        listar();
+        carregarTutores();
+    </script>
+</body>
+</html>

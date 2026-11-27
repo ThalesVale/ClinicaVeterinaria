@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Clinica Veterinaria</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <h1>Clinica Veterinaria</h1>
+    <p>Usuario: <span id="usuario"></span></p>
+    <nav>
+        <a href="/tutores.html">Tutores</a>
+        <a href="/pets.html">Pets</a>
+        <a href="/agendamentos.html">Agendamentos</a>
+        <a href="/sair">Sair</a>
+    </nav>
+
+    <script src="/script.js"></script>
+    <script>
+        api('/api/usuario').then(u => document.getElementById('usuario').textContent = u.nome);
+    </script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Agendamentos</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <a class="voltar" href="/">Voltar</a>
+    <h1>Agendamentos</h1>
+    <p class="erro" id="erro"></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Descricao</th>
+                <th>Pet</th>
+                <th>Especie</th>
+                <th>Raca</th>
+                <th>Tutor</th>
+                <th>CPF</th>
+                <th>Telefone</th>
+                <th>Email</th>
+                <th></th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="lista"></tbody>
+    </table>
+
+    <h2 id="titulo">Novo agendamento</h2>
+    <form id="form">
+        <select name="pet_id" id="pets" required>
+            <option value="">Selecione o pet</option>
+        </select><br>
+        <input type="date" name="data_agendamento" id="data" required><br>
+        <input type="text" name="descricao" placeholder="Descricao"><br>
+        <button type="submit">Salvar</button>
+    </form>
+
+    <script src="/script.js"></script>
+    <script>
+        const lista = document.getElementById('lista');
+        const form = document.getElementById('form');
+        const erro = document.getElementById('erro');
+        const titulo = document.getElementById('titulo');
+        const hoje = new Date().toLocaleDateString('en-CA');
+        let idEditar = null;
+
+        document.getElementById('data').min = hoje;
+
+        async function listar() {
+            const agendamentos = await api('/api/agendamentos');
+            lista.innerHTML = '';
+            agendamentos.forEach(a => {
+                const tr = lista.insertRow();
+                celulas(tr, [a.data_agendamento, a.descricao, a.pet, a.especie, a.raca, a.tutor, a.cpf, a.telefone, a.email]);
+                botao(tr, 'Editar', () => editar(a));
+                botao(tr, 'Cancelar', () => cancelar(a.id));
+            });
+        }
+
+        function editar(a) {
+            idEditar = a.id;
+            titulo.textContent = 'Editar agendamento';
+            form.pet_id.value = a.pet_id;
+            form.data_agendamento.value = a.data_agendamento;
+            form.descricao.value = a.descricao;
+        }
+
+        async function cancelar(id) {
+            await api('/api/agendamentos/' + id, 'DELETE');
+            listar();
+        }
+
+        async function carregarPets() {
+            const pets = await api('/api/pets');
+            pets.forEach(p => document.getElementById('pets').add(new Option(p.nome, p.id)));
+        }
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const dados = Object.fromEntries(new FormData(form));
+            const r = idEditar
+                ? await api('/api/agendamentos/' + idEditar, 'PUT', dados)
+                : await api('/api/agendamentos', 'POST', dados);
+            erro.textContent = r.erro || '';
+            if (r.erro) return;
+            idEditar = null;
+            titulo.textContent = 'Novo agendamento';
+            form.reset();
+            listar();
+        };
+
+        listar();
+        carregarPets();
+    </script>
+</body>
+</html>

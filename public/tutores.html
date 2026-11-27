@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Tutores</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <a class="voltar" href="/">Voltar</a>
+    <h1>Tutores</h1>
+    <p class="erro" id="erro"></p>
+
+    <form id="formBusca">
+        <input type="text" id="busca" placeholder="Buscar por nome">
+        <button type="submit">Buscar</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>CPF</th>
+                <th>Telefone</th>
+                <th>Email</th>
+                <th></th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="lista"></tbody>
+    </table>
+
+    <h2 id="titulo">Novo tutor</h2>
+    <form id="form">
+        <input type="text" name="nome" placeholder="Nome" required><br>
+        <input type="text" name="cpf" placeholder="CPF" maxlength="11" required><br>
+        <input type="text" name="telefone" placeholder="Telefone"><br>
+        <input type="email" name="email" placeholder="Email"><br>
+        <button type="submit">Salvar</button>
+    </form>
+
+    <script src="/script.js"></script>
+    <script>
+        const lista = document.getElementById('lista');
+        const form = document.getElementById('form');
+        const titulo = document.getElementById('titulo');
+        const erro = document.getElementById('erro');
+        let idEditar = null;
+
+        async function listar() {
+            const busca = document.getElementById('busca').value;
+            const tutores = await api('/api/tutores?busca=' + encodeURIComponent(busca));
+            lista.innerHTML = '';
+            tutores.forEach(t => {
+                const tr = lista.insertRow();
+                celulas(tr, [t.nome, t.cpf, t.telefone, t.email]);
+                botao(tr, 'Editar', () => editar(t));
+                botao(tr, 'Excluir', () => excluir(t.id));
+            });
+        }
+
+        async function excluir(id) {
+            const r = await api('/api/tutores/' + id, 'DELETE');
+            erro.textContent = r.erro || '';
+            listar();
+        }
+
+        function editar(t) {
+            idEditar = t.id;
+            titulo.textContent = 'Editar tutor';
+            form.nome.value = t.nome;
+            form.cpf.value = t.cpf;
+            form.telefone.value = t.telefone;
+            form.email.value = t.email;
+        }
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const dados = Object.fromEntries(new FormData(form));
+            if (idEditar) await api('/api/tutores/' + idEditar, 'PUT', dados);
+            else await api('/api/tutores', 'POST', dados);
+            idEditar = null;
+            titulo.textContent = 'Novo tutor';
+            form.reset();
+            listar();
+        };
+
+        document.getElementById('formBusca').onsubmit = (e) => {
+            e.preventDefault();
+            listar();
+        };
+
+        listar();
+    </script>
+</body>
+</html>
